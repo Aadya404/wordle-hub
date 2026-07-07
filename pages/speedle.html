@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speedle — Wordle Hub</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="page-header">
+    <a href="../index.html" class="back-btn">← Back</a>
+    <h1>SPEEDLE</h1>
+    <div class="score-container">
+      <div class="score-box">
+        <span class="score-label">SCORE</span>
+        <span class="score-value" id="current-score">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">BEST</span>
+        <span class="score-value" id="best-score">0</span>
+      </div>
+    </div>
+    <div class="stats-bar">Guesses: <span id="guess-count">0</span>/6</div>
+  </div>
+
+  <div class="game-container">
+    <!-- Timer -->
+    <div style="width:100%; max-width:500px; display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:var(--muted); font-size:0.8rem; font-weight:600;">TIME LEFT</span>
+        <span class="timer-text" id="timer-display">60</span>
+      </div>
+      <div class="timer-bar">
+        <div class="timer-fill" id="timer-fill" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div id="boards"></div>
+    <div id="keyboard"></div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modal-title"></h2>
+      <div class="answer-reveal" id="modal-answer"></div>
+      <p id="modal-msg"></p>
+      <div class="modal-btns">
+        <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+        <a href="../index.html" class="btn btn-secondary">Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/wordlist.js"></script>
+  <script src="../js/engine.js"></script>
+  <script>
+    const TOTAL_TIME = 60;
+    let timeLeft = TOTAL_TIME;
+    let timerInterval = null;
+    let timerStarted = false;
+
+    const timerDisplay = document.getElementById('timer-display');
+    const timerFill = document.getElementById('timer-fill');
+
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+        timerFill.style.width = `${(timeLeft / TOTAL_TIME) * 100}%`;
+
+        if (timeLeft <= 10) {
+          timerDisplay.classList.add('danger');
+          timerFill.style.background = 'var(--accent2)';
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          if (!engine.gameOver) {
+            engine.gameOver = true;
+            showModal(false, 0);
+          }
+        }
+      }, 1000);
+    }
+
+    function showModal(won, guesses) {
+      const answer = engine.answers[0];
+      if (won) {
+        document.getElementById('modal-title').textContent = `+${timeLeft}s remaining`;
+        document.getElementById('modal-answer').textContent = answer;
+        document.getElementById('modal-msg').textContent = `Solved in ${guesses} guesses with ${timeLeft} seconds to spare!`;
+      } else {
+        document.getElementById('modal-title').textContent = timeLeft <= 0 ? '⏰ Time\'s up!' : 'Out of guesses.';
+        document.getElementById('modal-answer').textContent = answer;
+        document.getElementById('modal-msg').textContent = timeLeft <= 0 ? `The clock ran out. The word was above.` : `No guesses left. The word was above.`;
+      }
+      document.getElementById('modal').classList.add('show');
+    }
+
+    const answer = getRandomAnswer();
+
+    const engine = new WordleEngine({
+      answers: [answer],
+      name: 'speedle',
+      maxGuesses: 6,
+      boardContainerId: 'boards',
+      keyboardId: 'keyboard',
+      onGuess: (_, count) => {
+        startTimer(); // start on first guess
+        document.getElementById('guess-count').textContent = count + 1;
+      },
+      onWin: (guesses) => {
+        clearInterval(timerInterval);
+        showModal(true, guesses);
+      },
+      onLose: () => {
+        clearInterval(timerInterval);
+        showModal(false, 6);
+      }
+    });
+  </script>
+</body>
+</html>

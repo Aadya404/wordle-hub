@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absurdle — Wordle Hub</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="page-header">
+    <a href="../index.html" class="back-btn">← Back</a>
+    <h1>ABSURDLE</h1>
+    <div class="score-container">
+      <div class="score-box">
+        <span class="score-label">STREAK</span>
+        <span class="score-value" id="current-score">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">BEST STREAK</span>
+        <span class="score-value" id="best-score">0</span>
+      </div>
+    </div>
+    <div class="stats-bar">Guesses: <span id="guess-count">0</span> &nbsp;|&nbsp; Candidates: <span id="candidates">?</span></div>
+  </div>
+
+  <div class="game-container">
+    <div class="how-to-play" id="htp">
+      <button class="htp-trigger" onclick="document.getElementById('htp').classList.toggle('open'); document.getElementById('htp-content').classList.toggle('show');">
+        <span>How to play Absurdle</span>
+        <span>▼</span>
+      </button>
+      <div class="htp-content" id="htp-content">
+        <p>Absurdle is an adversarial version of Wordle.</p>
+        <p>Unlike Wordle, the game does not choose a fixed secret word at the beginning.</p>
+        <p>After each guess, the game changes its possible answer to keep as many options open as possible and make solving the puzzle harder.</p>
+        <p>The answer keeps shifting until it is forced into a single remaining word.</p>
+        <p style="margin-top:10px; font-weight:600;">Goal:</p>
+        <p>Keep narrowing the possibilities until the game can no longer avoid a final answer.</p>
+
+        <div class="htp-examples">
+          <div class="htp-example-row">
+            <div class="tile correct">A</div>
+            <div class="htp-example-text"><span>Green</span> = correct position.</div>
+          </div>
+          <div class="htp-example-row">
+            <div class="tile present">B</div>
+            <div class="htp-example-text"><span>Yellow</span> = correct letter, wrong position.</div>
+          </div>
+          <div class="htp-example-row">
+            <div class="tile absent">C</div>
+            <div class="htp-example-text"><span>Gray</span> = letter not currently helping.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="absurdle-info">
+      The answer keeps <span>shifting</span> — the game always picks the hardest possible target.
+    </div>
+    <div id="boards"></div>
+    <div id="keyboard"></div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modal-title">Fought hard.</h2>
+      <div class="answer-reveal" id="modal-answer"></div>
+      <p id="modal-msg"></p>
+      <div class="modal-btns">
+        <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+        <a href="../index.html" class="btn btn-secondary">Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/wordlist.js"></script>
+  <script src="../js/engine.js"></script>
+  <script>
+    // ── Absurdle logic ──────────────────────────────────────────────
+    // Maintain a set of candidate words. After each guess, pick the
+    // partition (result pattern) that leaves the MOST candidates, then
+    // set the answer to any word still in that partition.
+
+    let candidates = [...ANSWER_POOL]; // start with all possible answers
+
+    function scorePattern(guess, answer) {
+      // Returns a string like "correct-absent-present-..." for easy grouping
+      const result = Array(5).fill('a');
+      const ansArr = answer.split('');
+      const gArr = guess.split('');
+      const used = Array(5).fill(false);
+
+      for (let i = 0; i < 5; i++) {
+        if (gArr[i] === ansArr[i]) { result[i] = 'c'; used[i] = true; ansArr[i] = null; }
+      }
+      for (let i = 0; i < 5; i++) {
+        if (result[i] === 'c') continue;
+        const idx = ansArr.indexOf(gArr[i]);
+        if (idx !== -1) { result[i] = 'p'; ansArr[idx] = null; }
+      }
+      return result.join('');
+    }
+
+    function absurdlePicker(guess, engine) {
+      // Group remaining candidates by pattern
+      const groups = {};
+      for (const word of candidates) {
+        const pattern = scorePattern(guess, word);
+        if (!groups[pattern]) groups[pattern] = [];
+        groups[pattern].push(word);
+      }
+
+      // Pick the largest group (hardest for the player)
+      let bestPattern = null, bestGroup = [];
+      for (const [pattern, group] of Object.entries(groups)) {
+        if (group.length > bestGroup.length) {
+          bestPattern = pattern;
+          bestGroup = group;
+        }
+      }
+
+      // Update candidates to the surviving group
+      candidates = bestGroup;
+
+      // Set engine's answer to any word from this group
+      if (candidates.length > 0) {
+        engine.answers[0] = candidates[0];
+      }
+
+      // Update UI
+      document.getElementById('candidates').textContent = candidates.length;
+    }
+
+    // Init with a dummy answer (will be replaced on first guess)
+    const engine = new WordleEngine({
+      answers: [candidates[Math.floor(Math.random() * candidates.length)]],
+      name: 'absurdle',
+      maxGuesses: 999,
+      dynamicRows: true,
+      boardContainerId: 'boards',
+      keyboardId: 'keyboard',
+      wordPicker: absurdlePicker,
+      onGuess: (_, count) => {
+        document.getElementById('guess-count').textContent = count + 1;
+        document.getElementById('candidates').textContent = candidates.length;
+      },
+      onWin: (guesses) => {
+        const finalAnswer = engine.answers[0];
+        document.getElementById('modal-title').textContent = 'Cornered.';
+        document.getElementById('modal-answer').textContent = finalAnswer;
+        document.getElementById('modal-msg').textContent = `Took ${guesses} guesses to trap the algorithm. Well played.`;
+        document.getElementById('modal').classList.add('show');
+      },
+      onLose: () => {}
+    });
+
+    document.getElementById('candidates').textContent = candidates.length;
+  </script>
+</body>
+</html>

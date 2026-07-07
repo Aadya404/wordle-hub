@@ -1,0 +1,552 @@
+/* ─────────────────────────────────────────────
+   WORDLE HUB — Global Styles
+   Dark theme, tile animations, keyboard, toast
+───────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+:root {
+  --bg:        #0f0f13;
+  --surface:   #1a1a24;
+  --border:    #2e2e3e;
+  --text:      #e8e8f0;
+  --muted:     #6b6b80;
+
+  --correct:   #538d4e;
+  --present:   #b59f3b;
+  --absent:    #3a3a4a;
+
+  --correct-glow: #538d4e80;
+  --present-glow: #b59f3b80;
+
+  --tile-size:  58px;
+  --tile-gap:   5px;
+  --tile-font:  2rem;
+
+  --accent:     #7c6fff;
+  --accent2:    #ff6f9c;
+
+  --radius:     10px;
+  --radius-sm:  6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Page Header ───────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.page-header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.back-btn:hover { color: var(--text); }
+
+/* ── Game Layout ───────────────────────────── */
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 12px;
+  min-height: calc(100vh - 61px);
+}
+
+/* ── Stats Bar ─────────────────────────────── */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.stats-bar span { color: var(--text); }
+
+/* ── Boards Wrapper ────────────────────────── */
+.boards-wrapper {
+  display: grid;
+  gap: 20px;
+  justify-content: center;
+}
+
+.boards-1  { grid-template-columns: 1fr; }
+.boards-2  { grid-template-columns: repeat(2, auto); }
+.boards-4  { grid-template-columns: repeat(2, auto); }
+.boards-8  { grid-template-columns: repeat(4, auto); }
+.boards-32 { grid-template-columns: repeat(8, auto); }
+
+/* ── Individual Board ──────────────────────── */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+  background: var(--surface);
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  transition: border-color 0.3s;
+}
+
+.board.solved {
+  border-color: var(--correct);
+  box-shadow: 0 0 12px var(--correct-glow);
+}
+
+/* ── Tile Row ──────────────────────────────── */
+.tile-row {
+  display: flex;
+  gap: var(--tile-gap);
+}
+
+/* ── Tile ──────────────────────────────────── */
+.tile {
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--tile-font);
+  font-weight: 700;
+  font-family: 'Syne', sans-serif;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--bg);
+  transition: border-color 0.1s, transform 0.1s;
+  cursor: default;
+  user-select: none;
+}
+
+.tile.filled {
+  border-color: var(--muted);
+  transform: scale(1.05);
+}
+
+/* Revealed states */
+.tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: #fff;
+  box-shadow: 0 0 8px var(--correct-glow);
+}
+.tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  color: #fff;
+  box-shadow: 0 0 8px var(--present-glow);
+}
+.tile.absent {
+  background: var(--absent);
+  border-color: var(--absent);
+  color: var(--muted);
+}
+
+/* ── Flip Animation ────────────────────────── */
+@keyframes flip-in {
+  0%   { transform: rotateX(0deg); }
+  50%  { transform: rotateX(-90deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+.tile.flip {
+  animation: flip-in 0.16s ease;
+}
+.tile.reveal {
+  animation: none;
+}
+
+/* ── Shake Animation ───────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.tile.shake { animation: shake 0.4s ease; }
+
+/* ── Pop Animation ─────────────────────────── */
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.tile.pop { animation: pop 0.1s ease; }
+
+/* ── Keyboard ──────────────────────────────── */
+#keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.key-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.key {
+  height: 58px;
+  min-width: 43px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s, color 0.2s;
+  border: 1px solid var(--border);
+  user-select: none;
+}
+.key:active { transform: scale(0.93); }
+.key:hover  { background: #25253a; }
+
+.key-wide { min-width: 65px; font-size: 0.75rem; }
+
+.key-correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: #fff;
+}
+.key-present {
+  background: var(--present);
+  border-color: var(--present);
+  color: #fff;
+}
+.key-absent {
+  background: var(--absent);
+  border-color: var(--absent);
+  color: var(--muted);
+}
+
+/* ── Toast ─────────────────────────────────── */
+#toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  z-index: 999;
+  white-space: nowrap;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Modal (win/lose overlay) ──────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0f0f13cc;
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 360px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+}
+
+.modal .answer-reveal {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  color: var(--accent);
+  letter-spacing: 4px;
+}
+
+.modal p { color: var(--muted); font-size: 0.9rem; }
+
+.modal-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.btn {
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.95); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { opacity: 0.88; }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--absent); }
+
+/* ── Duotrigordle mini tiles ───────────────── */
+.boards-32 .tile {
+  width: 30px;
+  height: 30px;
+  font-size: 0.85rem;
+  border-radius: 4px;
+}
+.boards-32 .board { padding: 8px; gap: 3px; }
+.boards-32 .tile-row { gap: 3px; }
+
+/* ── Octordle medium tiles ─────────────────── */
+.boards-8 .tile {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  border-radius: 5px;
+}
+.boards-8 .board { padding: 10px; gap: 4px; }
+.boards-8 .tile-row { gap: 4px; }
+
+/* ── Timer (Speedle) ───────────────────────── */
+.timer-bar {
+  width: 100%;
+  max-width: 500px;
+  background: var(--absent);
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s linear;
+  border-radius: 3px;
+}
+.timer-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.timer-text.danger { color: var(--accent2); animation: pulse 0.5s infinite alternate; }
+
+@keyframes pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.5; }
+}
+
+/* ── Absurdle candidate count ──────────────── */
+.absurdle-info {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+.absurdle-info span { color: var(--accent2); font-weight: 700; }
+
+/* ── Scrollable boards for big modes ──────── */
+.boards-scroll {
+  overflow-x: auto;
+  max-width: 100vw;
+  padding-bottom: 8px;
+}
+
+/* ── Responsive ────────────────────────────── */
+@media (max-width: 600px) {
+  :root {
+    --tile-size: 48px;
+    --tile-font: 1.5rem;
+  }
+  .boards-2  { grid-template-columns: 1fr; }
+  .boards-4  { grid-template-columns: repeat(2, auto); gap: 10px; }
+  .boards-8  { grid-template-columns: repeat(2, auto); gap: 10px; }
+  .boards-32 { grid-template-columns: repeat(4, auto); }
+
+  .boards-8 .tile  { width: 34px; height: 34px; font-size: 0.9rem; }
+  .boards-32 .tile { width: 24px; height: 24px; font-size: 0.7rem; }
+
+  .key { height: 48px; min-width: 32px; font-size: 0.75rem; }
+  .key-wide { min-width: 50px; }
+}
+
+/* ── How to Play (Absurdle) ────────────────── */
+.how-to-play {
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 10px;
+}
+
+.htp-trigger {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.htp-trigger:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.htp-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out, padding 0.3s ease;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.htp-content.show {
+  max-height: 1000px;
+  padding: 20px;
+}
+
+.how-to-play .htp-trigger {
+  border-radius: var(--radius);
+}
+
+.how-to-play.open .htp-trigger {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.htp-examples {
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.htp-example-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.htp-example-row .tile {
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+}
+
+.htp-example-text {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.htp-example-text span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Score Display ─────────────────────────── */
+.score-container {
+  display: flex;
+  gap: 20px;
+  margin-left: 20px;
+}
+
+.score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.score-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.score-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: 'Syne', sans-serif;
+}

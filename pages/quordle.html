@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quordle — Wordle Hub</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="page-header">
+    <a href="../index.html" class="back-btn">← Back</a>
+    <h1>QUORDLE</h1>
+    <div class="score-container">
+      <div class="score-box">
+        <span class="score-label">SCORE</span>
+        <span class="score-value" id="current-score">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">BEST</span>
+        <span class="score-value" id="best-score">0</span>
+      </div>
+    </div>
+    <div class="stats-bar">Guesses: <span id="guess-count">0</span>/9 &nbsp;|&nbsp; Solved: <span id="solved-count">0</span>/4</div>
+  </div>
+
+  <div class="game-container">
+    <div class="boards-scroll">
+      <div id="boards"></div>
+    </div>
+    <div id="keyboard"></div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modal-title"></h2>
+      <div class="answer-reveal" id="modal-answer" style="font-size:1rem; letter-spacing:2px;"></div>
+      <p id="modal-msg"></p>
+      <div class="modal-btns">
+        <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+        <a href="../index.html" class="btn btn-secondary">Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/wordlist.js"></script>
+  <script src="../js/engine.js"></script>
+  <script>
+    const answers = getMultipleAnswers(4);
+    const engine = new WordleEngine({
+      answers,
+      name: 'quordle',
+      maxGuesses: 9,
+      boardContainerId: 'boards',
+      keyboardId: 'keyboard',
+      onGuess: (_, count) => {
+        document.getElementById('guess-count').textContent = count + 1;
+        document.getElementById('solved-count').textContent = engine.solvedBoards.size;
+      },
+      onWin: (guesses) => {
+        document.getElementById('modal-title').textContent = 'Quad kill.';
+        document.getElementById('modal-answer').textContent = answers.join(' · ');
+        document.getElementById('modal-msg').textContent = `All 4 solved in ${guesses} guesses!`;
+        document.getElementById('modal').classList.add('show');
+      },
+      onLose: (ans) => {
+        document.getElementById('modal-title').textContent = 'Game Over';
+        document.getElementById('modal-answer').textContent = ans.join(' · ');
+        document.getElementById('modal-msg').textContent = `Solved ${engine.solvedBoards.size}/4 boards.`;
+        document.getElementById('modal').classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>

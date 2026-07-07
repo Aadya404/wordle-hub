@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordle Hub</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Homepage specific ── */
+    .home-hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+    }
+
+    .home-hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      font-weight: 800;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #e8e8f0 30%, #7c6fff 70%, #ff6f9c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .home-hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Mode Grid ── */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+
+    .mode-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      text-decoration: none;
+      color: var(--text);
+      overflow: hidden;
+      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+      display: block;
+      container-type: inline-size;
+    }
+
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.25s;
+      border-radius: 16px;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px #00000066;
+    }
+
+    .mode-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Per-card accent colors */
+    .card-wordle {
+      --c: #538d4e;
+      --cg: #538d4e30;
+    }
+
+    .card-dordle {
+      --c: #7c6fff;
+      --cg: #7c6fff30;
+    }
+
+    .card-quordle {
+      --c: #e09c3a;
+      --cg: #e09c3a30;
+    }
+
+    .card-octordle {
+      --c: #3abde0;
+      --cg: #3abde030;
+    }
+
+    .card-duotrigordle {
+      --c: #e03a7c;
+      --cg: #e03a7c30;
+    }
+
+    .card-absurdle {
+      --c: #ff4a4a;
+      --cg: #ff4a4a30;
+    }
+
+    .card-speedle {
+      --c: #44e0a0;
+      --cg: #44e0a030;
+    }
+
+    .mode-card:hover {
+      border-color: var(--c);
+      box-shadow: 0 12px 40px var(--cg);
+    }
+
+    .mode-card::before {
+      background: radial-gradient(circle at 30% 50%, var(--cg), transparent 70%);
+    }
+
+    .card-icon {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--c);
+      background: var(--cg);
+      border: 1px solid var(--c);
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--c);
+      line-height: 1.1;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-name.size-lg { font-size: clamp(1.1rem, 5cqw, 1.35rem); }
+    .card-name.size-md { font-size: clamp(1rem, 4.5cqw, 1.15rem); }
+    .card-name.size-sm { font-size: clamp(0.85rem, 4cqw, 1.05rem); }
+
+    .card-top>div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-badge {
+      background: var(--cg);
+      color: var(--c);
+      border: 1px solid var(--c);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 16px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .meta-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Mini tiles preview */
+    .card-preview {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .preview-tile {
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .preview-tile.g {
+      background: var(--correct);
+      border-color: var(--correct);
+    }
+
+    .preview-tile.y {
+      background: var(--present);
+      border-color: var(--present);
+    }
+
+    .preview-tile.x {
+      background: var(--absent);
+      border-color: var(--absent);
+    }
+
+    /* Duotrigordle many dots */
+    .preview-dots {
+      display: grid;
+      grid-template-columns: repeat(8, 10px);
+      gap: 3px;
+      margin-bottom: 18px;
+    }
+
+    .preview-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--absent);
+    }
+
+    .preview-dot.solved {
+      background: var(--correct);
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 9999;
+    }
+
+    /* ── Enter animation ── */
+    .mode-card {
+      animation: fadeUp 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mode-card:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .mode-card:nth-child(2) {
+      animation-delay: 0.10s;
+    }
+
+    .mode-card:nth-child(3) {
+      animation-delay: 0.15s;
+    }
+
+    .mode-card:nth-child(4) {
+      animation-delay: 0.20s;
+    }
+
+    .mode-card:nth-child(5) {
+      animation-delay: 0.25s;
+    }
+
+    .mode-card:nth-child(6) {
+      animation-delay: 0.30s;
+    }
+
+    .mode-card:nth-child(7) {
+      animation-delay: 0.35s;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page-header">
+    <h1>WORDLE HUB</h1>
+    <span style="color:var(--muted); font-size:0.8rem;">7 modes · pure vanilla · no ads</span>
+  </div>
+
+  <div class="home-hero">
+    <h1>WORDLE HUB</h1>
+  </div>
+
+  <div class="modes-grid">
+
+    <!-- Wordle -->
+    <a href="pages/wordle.html" class="mode-card card-wordle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">01 word</span>
+          <div class="card-name size-lg">WORDLE</div>
+        </div>
+        <span class="card-badge">CLASSIC</span>
+      </div>
+      <p class="card-desc">The original. Guess one 5-letter word in 6 tries. Simple, clean, satisfying.</p>
+      <div class="card-preview">
+        <div class="preview-tile x"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile g"></div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">1</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">6</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">1/4</span></div>
+      </div>
+    </a>
+
+    <!-- Dordle -->
+    <a href="pages/dordle.html" class="mode-card card-dordle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">02 words</span>
+          <div class="card-name size-lg">DORDLE</div>
+        </div>
+        <span class="card-badge">DOUBLE</span>
+      </div>
+      <p class="card-desc">Two words at once. Every guess hits both boards simultaneously. 7 tries to crack both.</p>
+      <div class="card-preview">
+        <div class="preview-tile g"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile x"></div>
+        &nbsp;
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">2</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">7</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">2/4</span></div>
+      </div>
+    </a>
+
+    <!-- Quordle -->
+    <a href="pages/quordle.html" class="mode-card card-quordle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">04 words</span>
+          <div class="card-name size-lg">QUORDLE</div>
+        </div>
+        <span class="card-badge">QUAD</span>
+      </div>
+      <p class="card-desc">Four boards, one guess stream. Solve all four with only 9 tries. The real challenge begins.
+      </p>
+      <div class="card-preview">
+        <div class="preview-tile g"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile x"></div>
+        &nbsp;
+        <div class="preview-tile y"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile g"></div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">4</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">9</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">3/4</span></div>
+      </div>
+    </a>
+
+    <!-- Octordle -->
+    <a href="pages/octordle.html" class="mode-card card-octordle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">08 words</span>
+          <div class="card-name size-md">OCTORDLE</div>
+        </div>
+        <span class="card-badge">OCTET</span>
+      </div>
+      <p class="card-desc">Eight words. Thirteen guesses. A scrollable grid of boards testing your full vocabulary.</p>
+      <div class="card-preview">
+        <div class="preview-tile g"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile g"></div>
+        &nbsp;
+        <div class="preview-tile x"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile g"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile y"></div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">8</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">13</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">3/4</span></div>
+      </div>
+    </a>
+
+    <!-- Duotrigordle -->
+    <a href="pages/duotrigordle.html" class="mode-card card-duotrigordle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">32 words</span>
+          <div class="card-name size-sm">DUOTRIGORDLE</div>
+        </div>
+        <span class="card-badge">CHAOS</span>
+      </div>
+      <p class="card-desc">Thirty-two words. Thirty-seven tries. An 8×4 grid of madness. For the truly unhinged.</p>
+      <div class="preview-dots">
+        <div class="preview-dot solved"></div>
+        <div class="preview-dot solved"></div>
+        <div class="preview-dot solved"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">32</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">37</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">4/4</span></div>
+      </div>
+    </a>
+
+    <!-- Absurdle -->
+    <a href="pages/absurdle.html" class="mode-card card-absurdle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">adversarial</span>
+          <div class="card-name size-md">ABSURDLE</div>
+        </div>
+        <span class="card-badge">ADVERSARIAL</span>
+      </div>
+      <p class="card-desc">The game fights back. Every guess, it shifts the answer to the hardest possible target. No
+        mercy.</p>
+      <div class="card-preview">
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile x"></div>
+        <div class="preview-tile y"></div>
+        <div class="preview-tile x"></div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">1</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">∞</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">4/4</span></div>
+      </div>
+    </a>
+
+    <!-- Speedle -->
+    <a href="pages/speedle.html" class="mode-card card-speedle">
+      <div class="card-top">
+        <div>
+          <span class="card-icon">60 sec</span>
+          <div class="card-name size-lg">SPEEDLE</div>
+        </div>
+        <span class="card-badge">TIMED</span>
+      </div>
+      <p class="card-desc">Standard Wordle but the clock is ticking. Solve it in 60 seconds or the game ends. Think
+        fast.</p>
+      <div class="card-preview" style="flex-direction:column; gap:6px; align-items:flex-start;">
+        <div style="display:flex; gap:4px;">
+          <div class="preview-tile g"></div>
+          <div class="preview-tile x"></div>
+          <div class="preview-tile y"></div>
+          <div class="preview-tile g"></div>
+          <div class="preview-tile x"></div>
+        </div>
+        <div style="width:100%; height:5px; background:var(--absent); border-radius:3px; overflow:hidden;">
+          <div style="width:40%; height:100%; background:linear-gradient(90deg,#7c6fff,#ff6f9c); border-radius:3px;">
+          </div>
+        </div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><span class="meta-label">Words</span><span class="meta-value">1</span></div>
+        <div class="meta-item"><span class="meta-label">Tries</span><span class="meta-value">6</span></div>
+        <div class="meta-item"><span class="meta-label">Difficulty</span><span class="meta-value">2/4</span></div>
+      </div>
+    </a>
+
+  </div>
+
+</body>
+
+</html>

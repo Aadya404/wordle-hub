@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordle — Wordle Hub</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="page-header">
+    <a href="../index.html" class="back-btn">← Back</a>
+    <h1>WORDLE</h1>
+    <div class="score-container">
+      <div class="score-box">
+        <span class="score-label">SCORE</span>
+        <span class="score-value" id="current-score">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">BEST</span>
+        <span class="score-value" id="best-score">0</span>
+      </div>
+    </div>
+    <div class="stats-bar">Guesses: <span id="guess-count">0</span>/6</div>
+  </div>
+
+  <div class="game-container">
+    <div id="boards"></div>
+    <div id="keyboard"></div>
+  </div>
+
+  <!-- Win/Lose Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modal-title">🎉 You got it!</h2>
+      <div class="answer-reveal" id="modal-answer"></div>
+      <p id="modal-msg"></p>
+      <div class="modal-btns">
+        <button class="btn btn-primary" onclick="location.reload()">Play Again</button>
+        <a href="../index.html" class="btn btn-secondary">Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/wordlist.js"></script>
+  <script src="../js/engine.js"></script>
+  <script>
+    const answer = getRandomAnswer();
+
+    const engine = new WordleEngine({
+      answers: [answer],
+      name: 'wordle',
+      maxGuesses: 6,
+      boardContainerId: 'boards',
+      keyboardId: 'keyboard',
+      onGuess: (_, count) => {
+        document.getElementById('guess-count').textContent = count + 1;
+      },
+      onWin: (guesses) => {
+        document.getElementById('modal-title').textContent = ['Genius.','Magnificent.','Impressive.','Splendid.','Great.','Phew.'][guesses - 1] || 'You got it.';
+        document.getElementById('modal-answer').textContent = answer;
+        document.getElementById('modal-msg').textContent = `Solved in ${guesses} guess${guesses !== 1 ? 'es' : ''}!`;
+        document.getElementById('modal').classList.add('show');
+      },
+      onLose: (answers) => {
+        document.getElementById('modal-title').textContent = 'Game Over';
+        document.getElementById('modal-answer').textContent = answers[0];
+        document.getElementById('modal-msg').textContent = 'Better luck next time!';
+        document.getElementById('modal').classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>
